@@ -17,5 +17,10 @@ Provides abstractions and base classes for other packages
    ```
 4. Click **Add** and wait for Unity to install the package.
 
+## Documentation
+
+- [Package Description](Documentation/Package%20Description.md): purpose, architecture, public API, dependencies and current state.
+- [Open Questions](Documentation/Open%20Questions.md): unclear points found while documenting the package.
+
 ## License
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
