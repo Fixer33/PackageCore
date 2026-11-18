@@ -42,7 +42,8 @@ namespace Core.Utilities
 
         protected virtual void OnDestroy()
         {
-            Instance = null;
+            if (ReferenceEquals(Instance, this))
+                Instance = null;
         }
     }
     
@@ -67,7 +68,8 @@ namespace Core.Utilities
         public override void OnDestroy()
         {
             base.OnDestroy();
-            Instance = null;
+            if (ReferenceEquals(Instance, this))
+                Instance = null;
         }
     }
 #endif
