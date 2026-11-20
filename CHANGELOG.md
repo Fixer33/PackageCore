@@ -1,3 +1,24 @@
+## [2.2.6] - 2026-11-20
+
+### Added
+- `IAPSubscription.GetPricePerMonth()` with a per-month divider for subscription prices
+- Consumable products can override `OnConsume()` to run logic when consumed
+- Non-consumable ownership is synced from store receipts in Unity IAP
+- Samsung IAP acknowledges non-consumables and consumes consumables before reporting a purchase
+- Package documentation in `Documentation/` (linked from README)
+
+### Changed
+- `IAPConsumable.Consume()` is now internal
+- `IsPremiumPurchased()` returns false until IAP is initialized instead of validating
+- Unity IAP initializes after purchases are fetched and starts store sync from there
+- Singleton only clears `Instance` when it is the object being destroyed
+- Removed the fixed label width from MinMax and MinMaxInt drawers
+
+### Fixed
+- Samsung IAP purchase failures now reset the pending purchase item
+- Singleton destroy no longer clears another instance's reference
+- MinMax and MinMaxInt drawers layout and `OnGUI` fallback
+
 ## [2.2.1] - 2026-04-30
 
 ### Added
