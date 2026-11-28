@@ -5,6 +5,8 @@
 
 Provides abstractions and base classes for other packages
 
+Store, ads and analytics services live in [com.fixer33.platform-services](https://github.com/Fixer33/Platform-Services-Package) since 3.0.0.
+
 ## Installation
 
 ### Using UPM (Unity Package Manager)

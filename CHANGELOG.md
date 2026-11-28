@@ -1,3 +1,12 @@
+## [3.0.0] - 2026-11-28
+
+### Changed (breaking)
+- Purchasing (`Core.Services.Purchasing`, incl. Windows Store, Samsung, SimpleIAP), ads (`Core.Services.Ads`), analytics (`Core.Services.Analytics`), `YandexDataSaver`, `UWPFullscreenServices`, `SimpleIAPEditor`, their tests and both IAP samples moved to the new package `com.fixer33.platform-services`. Namespaces and script GUIDs are unchanged: projects that use them add that package (and add `com.fixer33.platform-services` to their own asmdef references if those used the types through core).
+- The runtime asmdef no longer references Unity Purchasing or Unity Analytics and no longer defines `USE_UNITY_IAP`, `USE_UNITY_IAP_NEW`, `USE_UNITY_ANALYTICS`.
+
+### Kept in core
+- Service framework (`IService`, `ServiceScriptableObject`, `ServiceInstaller`, `ServiceInitializer` incl. Unity Services initialization), data saving, links, UI contract, utilities, security.
+
 ## [2.2.6] - 2026-11-20
 
 ### Added

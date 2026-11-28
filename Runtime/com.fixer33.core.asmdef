@@ -3,10 +3,6 @@
     "rootNamespace": "Core",
     "references": [
         "Unity.Services.Core",
-        "Unity.Purchasing",
-        "UnityEngine.Purchasing",
-        "UnityEngine.Purchasing.Stores",
-        "Unity.Services.Analytics",
         "Zenject",
         "UniTask",
         "Unity.Netcode.Runtime"
@@ -25,21 +21,6 @@
             "name": "com.unity.services.core",
             "expression": "1.13.0",
             "define": "USE_UNITY_SERVICES"
-        },
-        {
-            "name": "com.unity.purchasing",
-            "expression": "4.12.2",
-            "define": "USE_UNITY_IAP"
-        },
-        {
-            "name": "com.unity.purchasing",
-            "expression": "5.0.1",
-            "define": "USE_UNITY_IAP_NEW"
-        },
-        {
-            "name": "com.unity.services.analytics",
-            "expression": "6.0.2",
-            "define": "USE_UNITY_ANALYTICS"
         },
         {
             "name": "com.fixer33.extenject-fork",
