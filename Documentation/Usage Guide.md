@@ -117,6 +117,12 @@ All services are `ScriptableObject` assets derived from `ServiceScriptableObject
 
 ### 3.2–3.4 In-app purchases, ads, analytics
 
+Two hooks stay in core (3.1.0) so UI and gameplay code need no SDK:
+- `Core.Services.Monetization.PremiumStatus`: `IsReady`, `IsOwned`, event `Changed`. A purchasing service calls `SetSource(isReady, isOwned)` and `NotifyChanged()`.
+- `Core.Services.Ads.AutomaticAdRequest`: `new AutomaticAdRequest(ignoreCooldown).Invoke()` asks for an automatic ad. An ads service receives each new request through `AutomaticAdRequest.SetRegistrationHandler`. Without a handler it does nothing.
+
+`com.fixer33.platform-services` connects both automatically.
+
 > Moved to `com.fixer33.platform-services` in core 3.0.0 (same namespaces). See that package's documentation.
 
 ### 3.5 Save data (`Core.Services.DataSaving`)

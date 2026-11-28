@@ -1,3 +1,10 @@
+## [3.1.0] - 2026-11-28
+
+### Added
+- `Core.Services.Ads.AutomaticAdRequest` (moved back from platform-services, same namespace): UI code can request automatic ads without an ads SDK. Requests go to the handler set with `AutomaticAdRequest.SetRegistrationHandler`; without one they do nothing.
+- `Core.Services.Monetization.PremiumStatus`: `IsReady`, `IsOwned`, `Changed`, set by a purchasing service through `SetSource` / `NotifyChanged`. Without a source, premium is not owned.
+- EditMode tests for both.
+
 ## [3.0.0] - 2026-11-28
 
 ### Changed (breaking)
