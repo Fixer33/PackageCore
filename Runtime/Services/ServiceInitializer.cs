@@ -1,11 +1,6 @@
-#if USE_EXTENJECT
-#if UNITY_WEBGL
-using UnifiedTask = Cysharp.Threading.Tasks.UniTask;
-#else
-using UnifiedTask = System.Threading.Tasks.Task;
-#endif
 using System;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 #if USE_UNITY_SERVICES
 using Unity.Services.Core;
 #endif
@@ -30,7 +25,9 @@ namespace Core.Services
         
         public async void Initialize()
         {
-#if USE_UNITY_SERVICES
+            // Skipped on YouTube: Playables forbid external calls, and starting Unity services also starts Unity IAP,
+            // which calls Unity's servers
+#if USE_UNITY_SERVICES && !(UNITY_WEBGL && YOUTUBE_BUILD)
             var options = new InitializationOptions();
             if (string.IsNullOrEmpty(_unityServicesEnvironment) == false)
             {
@@ -60,7 +57,7 @@ namespace Core.Services
 
             while (Application.isPlaying && _services.Any(i => i.IsServiceInitialized == false))
             {
-                await UnifiedTask.Delay(100);
+                await UniTask.Delay(100, DelayType.Realtime);
             }
             
             AreServicesInitialized = true;
@@ -85,5 +82,3 @@ namespace Core.Services
         }
     }
 }
-
-#endif

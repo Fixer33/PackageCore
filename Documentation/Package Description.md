@@ -1,5 +1,7 @@
 # com.fixer33.core — Package Description
 
+> **4.0.0:** adds game states, content scopes, screen layout and view-rebuild contracts (section 2.8). Addressables and UniTask are required.
+>
 > **3.0.0:** purchasing, ads, analytics, the Windows Store layer, `YandexDataSaver`, `UWPFullscreenServices` and the IAP samples moved to `com.fixer33.platform-services` (same namespaces and GUIDs). Mentions of them below describe that package now.
 
 
@@ -7,7 +9,7 @@
 |---|---|
 | Package name | `com.fixer33.core` |
 | Display name | Core |
-| Version | 3.0.0 (`package.json`) |
+| Version | 4.0.0 (`package.json`) |
 | Minimum Unity | 6000.0 |
 | Author | Fixer33 |
 | License | MIT (`LICENSE.md`) |
@@ -66,17 +68,32 @@ Data saving (`Core.Services.DataSaving`: `DataSaver`, PlayerPrefs and encrypted 
   - `Tag` — serializable tag name, implicit conversion to `string`.
   - `TypeReference<T>` — serializable type name resolved by reflection through `Get()`.
 
+### 2.8 Game states, content and layout (4.0.0)
+
+Design: `Assets/DOCUMENTATION/Game States/Design.md` in the CustomPackages project.
+
+- **`Core.States`**: `GameStateDefinition` (id, `ScriptableObjectInstaller`s / `MonoInstaller` prefabs, `StateScene`s with source `Addressable` / `BuildSettings` / `Network`, entry view `TypeReference<IView>`, `GameStateTransition`s with an optional transition view, `[SerializeReference]` `GameStateModule`s) and `GameStatesConfig` (states, initial state, default transition view, "from any state" transitions, `UnloadUnusedAssetsMode`, `[SerializeReference]` `GameStatesConfigModule`s). `GameStatesInstaller` binds the config, `GameStateMachine` (non-lazy), the global `ContentScope` and `ScreenLayoutService` into the ProjectContext.
+- **`GameStateMachine`** (`IGameStateMachine`): flat, one active state; queued `GoTo(id | definition, payload, ct)` returning `UniTask<StateTransitionResult>`; events `TransitionStarted`, `StateChanged`, `TransitionFailed`. Each state gets a child `DiContainer` of the global one (with `GameStateContext`, its `ContentScope` and `IStatePayload<T>` bound), a hidden root object (`DefaultParent`, `GameStateKernel` for ticking), and its scenes loaded with `SceneContext.ParentContainers` set to the state container. Waits for `ServiceInitializer.ServicesInitialized` before entering the initial state. Undeclared transitions log an error in the editor and development builds only.
+- **Extension points used by other packages**: `GameStateModule` / `GameStatesConfigModule` (ui-core's views), `IStateTransitionPresenter` (ui-core's transition and entry views), `IStateSceneLoader` + `ILoadedStateScene` (the Netcode adapter's `Network` scenes), `IContentBackend` (tests).
+- **`Core.Content.ContentScope`**: owns Addressables handles (assets and scenes) for one owner and releases them on `Dispose`; failed, cancelled and late loads are released; `Release(asset)`, `UnloadSceneAsync`, `Active`, `DescribeActive()`. `AddressablesContentBackend` is the default backend. Ported from HellTower.
+- **`Core.Layout`**: `ScreenLayout` (size, safe area, platform; derived orientation, aspect, short-side ratio) and `ScreenLayoutService` (`IScreenLayoutService.LayoutChanged`), driven by `OnRectTransformDimensionsChange` on a hidden root canvas and debounced to the end of the frame.
+- **View contracts (namespace `UI`)**: `IBindableView` / `IBindableView<TData>` and `ICapturableViewState`, so views can be rebuilt without losing state. `IView` itself is unchanged.
+- **`[SingleInstanceAsset]` / `ISingleInstanceAsset` (namespace `Core`)**: marks ScriptableObject types that must exist once at runtime. `ServiceScriptableObject` (so every service, `DataSaver` included), `GameStateDefinition` and `GameStatesConfig` are marked.
+
 ## 3. Public API summary
 
 | Area | Entry points |
 |---|---|
+| Game states | `IGameStateMachine.GoTo/Current/StateChanged/TransitionFailed`, `GameStateDefinition`, `GameStatesConfig`, `GameStatesInstaller`, `GameStateContext`, `IAsyncInitializable`, `IStatePayload<T>`, `GameStateModule`, `GameStatesConfigModule`, `IStateTransitionPresenter`, `IStateSceneLoader` |
+| Content | `ContentScope.LoadAsync/LoadSceneAsync/UnloadSceneAsync/Release/DescribeActive`, `ContentLoadException`, `IContentBackend` |
+| Layout | `IScreenLayoutService.Current/LayoutChanged/Refresh`, `ScreenLayout` |
 | Services | `IService`, `ServiceScriptableObject`, `ServiceInstaller`, `ServiceInitializer.AreServicesInitialized` / `ServicesInitialized` |
 | IAP | `IAP.Purchase`, `IAP.IsPremiumPurchased`, `IAP.RestorePurchase`, `IAP.WaitForInitialization`, `IAP.ExecuteOnInit`, `IAP.Instance`, events; `IAPProductBase.GetPrice/IsOwned`, `IAPSubscription.GetPricePerMonth`, `IAPConsumable.Consumed`; `UnityIAP.ValidationMethod` |
 | Ads | `ADS.ShowInterstitial/ShowRewarded/ShowAppOpen/SetBannerVisibility/ExecuteOnInit`; `AutomaticAdRequest.Invoke`, `AutomaticAdTrackingService.RegisterPaywall` |
 | Analytics | `Analytics.CallEvent`, `AnalyticsEvent.BindTo<T>/Send` |
 | Data | `DataSaver.SetValue/GetValue/SetValueCustomKey/GetValueCustomKey/WaitForInitialization/ExecuteOnInit`, `SerializedValueBase` conversions |
 | Links | `LinkInstaller.GetLink(LinkId)` or Zenject injection `[Inject(Id = LinkId.PrivacyPolicy)] string` |
-| UI contract | `IView`, `IViewData`, `ViewVisibilityArgs` |
+| UI contract | `IView`, `IViewData`, `ViewVisibilityArgs`, `IBindableView(<TData>)`, `ICapturableViewState` |
 | Utilities | `PlatformDependentReference<T>`, `PlatformUtility`, `PlatformSpecificObject`, `Singleton*`, `MinMax(Int)`, `Tag`, `TypeReference<T>`, `StringEncryptor` |
 
 **Extension points**: subclass `IAP`, `ADS`, `Analytics`, `DataSaver`, `ServiceScriptableObject`, `IAPConsumable` (`OnConsume`), `AnalyticsEventParameterCollectionBase`; implement `IDataSaveKey`, `IAdPaywall`, `IView`, `IViewData`; set `UnityIAP.ValidationMethod`.
@@ -86,17 +103,20 @@ Data saving (`Core.Services.DataSaving`: `DataSaver`, PlayerPrefs and encrypted 
 **Declared in `package.json`**
 
 - `com.unity.test-framework` 1.4.6
+- `com.unity.addressables` 2.8.1 (required since 4.0.0)
+- `com.unity.modules.ui` 1.0.0 (the layout detector's canvas)
 - `com.fixer33.extenject-fork` 1.0.0 (Extenject/Zenject fork by the same author, `https://github.com/Fixer33/ZenjectPackage.git`)
+- `com.cysharp.unitask` 2.5.10 (required on all platforms since 4.0.0)
 
-**Required vs optional — source of truth.** Whether a package is required is defined by the installer list `packages-list.json` in `com.fixer33.package-installer` (confirmed). That list gives `com.fixer33.core` exactly one dependency: `com.fixer33.extenject-fork`. Everything else below is optional by that definition.
+The two git packages are not on the Unity registry: `package.json` names them, but the project must have them installed by git URL (the Package Installer's `packages-list.json` lists both as dependencies of Core).
+
+**Required vs optional — source of truth.** Whether a package is required is defined by the installer list `packages-list.json` in `com.fixer33.package-installer` (confirmed). Since 4.0.0 that list gives `com.fixer33.core` two dependencies: `com.fixer33.extenject-fork` and `com.cysharp.unitask`. Everything else below is optional by that definition.
 
 **Required**
 
-- **Extenject (`com.fixer33.extenject-fork`)** (confirmed via the installer list). Consistent with the code, because `LinkInstaller` uses Zenject without an `#if USE_EXTENJECT` guard. The `#if USE_EXTENJECT` guards in `ServiceInstaller`/`ServiceInitializer` and the asmdef version define (≥ 6.0.2, against the declared 1.0.0) are open points.
-
-**Not marked required, but used by the code**
-
-- **UniTask** (`com.cysharp.unitask`, `https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask`). The installer list offers it as a separate entry, not as a dependency of this package (confirmed). However, `IAP` and `WinStoreIAP` use `Cysharp.Threading.Tasks` unconditionally (and `DataSaver`, `Analytics`, `ADS`, `ServiceInitializer` on WebGL), so in practice the package does not compile without it **(assumed)**. Install it alongside. This mismatch is an open question.
+- **Extenject (`com.fixer33.extenject-fork`)**. `ServiceInstaller` and `ServiceInitializer` no longer have `#if USE_EXTENJECT` guards (4.0.0); the game states use Zenject throughout.
+- **UniTask** (`com.cysharp.unitask`, `https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask`), on all platforms. The old `UnifiedTask` alias (UniTask on WebGL, `Task` elsewhere) is gone.
+- **Addressables** (`com.unity.addressables`), from the Unity registry.
 
 **Optional (switched by `versionDefines` in the runtime asmdef)**
 
@@ -106,7 +126,7 @@ Data saving (`Core.Services.DataSaving`: `DataSaver`, PlayerPrefs and encrypted 
 | `com.unity.purchasing` | ≥ 4.12.2 | `USE_UNITY_IAP` | `UnityIAP` |
 | `com.unity.purchasing` | ≥ 5.0.1 | `USE_UNITY_IAP_NEW` | new `StoreController` code path |
 | `com.unity.services.analytics` | ≥ 6.0.2 | `USE_UNITY_ANALYTICS` | `UnityAnalytics` |
-| `com.fixer33.extenject-fork` | ≥ 6.0.2 | `USE_EXTENJECT` | `ServiceInstaller`, `ServiceInitializer` |
+| `com.fixer33.extenject-fork` | ≥ 6.0.2 | `USE_EXTENJECT` | still defined for other code; core no longer depends on it |
 | `com.unity.netcode.gameobjects` | ≥ 2.7.0 | `NETCODE_FOR_GAMEOBJECTS` | `SingletonNetworkBehaviour<T>` |
 
 **Manual scripting defines** (set by the consumer in Player Settings): `APPLOVIN` (AppLovin MAX SDK), `SAMSUNG_BUILD` (Samsung IAP; also switches `PlatformDependentReference`/`PlatformUtility` to Samsung on Android), `SIS_IAP` (Simple IAP System), `PLUGIN_YG_2` + `Storage_yg` (Yandex Games YG2). Unity-provided: `ENABLE_WINMD_SUPPORT`, `UNITY_WEBGL`, platform defines.
@@ -115,9 +135,11 @@ Data saving (`Core.Services.DataSaving`: `DataSaver`, PlayerPrefs and encrypted 
 
 ## 5. Editor tools
 
-No menu items or windows. Editor content:
+One window, *Window > Fixer33 > Game States Graph* (`Editor/States/Graph`: a graph model, a layered layout, a GraphView surface behind `IStatesGraphSurface`, a Play Mode monitor). Other editor content:
 
-- Property drawers: `MinMaxDrawer` / `MinMaxIntDrawer` (UI Toolkit), `TagDrawer` (tag dropdown), `TypeReferenceDrawer` (popup of non-abstract types assignable to `T`).
+- Property drawers: `MinMaxDrawer` / `MinMaxIntDrawer` (UI Toolkit), `TagDrawer` (tag dropdown), `TypeReferenceDrawer` (popup of non-abstract types assignable to `T`), `StateSceneDrawer` (Addressable reference or scene asset picker by source).
+- Inspectors for `GameStateDefinition` and `GameStatesConfig`: "Add module" menu for the module lists, and a list of problems (missing targets, duplicate ids, scenes not in Build Settings, unknown view types).
+- *Assets > Create*: *Game States/State*, *Game States/Config*, *Installers/Game States*.
 - `SimpleIAPEditor` — custom inspector for `SimpleIAP`.
 - `AnalyticsEventEditor` — play-mode inspector for `AnalyticsEvent` (in runtime assembly, editor-only).
 - `DataSaver` context menu *Clear all data*.
@@ -136,7 +158,10 @@ No menu items or windows. Editor content:
 - `StringEncryptorTests` — encrypt/decrypt round trips.
 - `WSANativeHelperTests` — `IsPriceZero` cases.
 
-No runtime/play-mode tests; services themselves are not tested.
+- `GameStateMachineTests` (4.0.0) — transition order, queued and cancelled `GoTo`, container/content/root disposal, failed transitions (before and after exit, entry view), undeclared transition error, payload binding, scene loader extension point and `SceneContext.ParentContainers`.
+- `ContentScopeTests` (4.0.0) — release on dispose, failed / wrong-type / cancelled / late loads, early release, scene loads and unloads, all through a fake backend.
+
+No play-mode tests; services themselves are not tested.
 
 ## 7. How a project consumes it
 

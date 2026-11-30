@@ -1,9 +1,5 @@
-#if UNITY_WEBGL
-using UnifiedTask = Cysharp.Threading.Tasks.UniTask;
-#else
-using UnifiedTask = System.Threading.Tasks.Task;
-#endif
 using Core.Security;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Core.Services.DataSaving.Concrete.SecurePP
@@ -17,13 +13,13 @@ namespace Core.Services.DataSaving.Concrete.SecurePP
         private string _encryptionIv;
         private StringEncryptor _encryptor;
 
-        protected override UnifiedTask Init()
+        protected override UniTask Init()
         {
             _encryptionKey = (Application.identifier+nameof(PlayerPrefsEncrypted)+new string('+', 32))[..32];
             _encryptionIv = (Application.identifier+nameof(PlayerPrefsEncrypted)+new string('+', 16))[..16];
             
             _encryptor = new StringEncryptor(_encryptionKey, _encryptionIv);
-            return UnifiedTask.CompletedTask;
+            return UniTask.CompletedTask;
         }
 
         protected override DataSaverData LoadData()

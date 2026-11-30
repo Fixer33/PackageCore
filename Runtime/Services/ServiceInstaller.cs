@@ -1,4 +1,3 @@
-#if USE_EXTENJECT
 using Core.Utilities;
 using UnityEngine;
 using Zenject;
@@ -23,6 +22,3 @@ namespace Core.Services
         }
     }
 }
-#else
-#warning No extenject located! Please, import forked package via package-installer or set USE_EXTENJECT symbol after importing it other way
-#endif

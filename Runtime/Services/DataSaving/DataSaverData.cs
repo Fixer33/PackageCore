@@ -87,10 +87,15 @@ namespace Core.Services.DataSaving
             }
 
             DataSaverData res = new();
+            if (saved.Data == null)
+                return res;
+
             for (int i = 0; i < saved.Data.Length; i++)
             {
                 var obj = GetSerializedObject(saved.Data[i]);
-                if (obj != null)
+                // "is not null": SerializedValueBase overloads != for string/bool/int/..., so "obj != null"
+                // binds to the string overload and is always true.
+                if (obj is not null)
                 {
                     res._data.Add(new DataSaverRecord()
                     {
@@ -109,7 +114,10 @@ namespace Core.Services.DataSaving
             Type type = Type.GetType(entry.Type);
             if (type != null)
             {
-                var res = Activator.CreateInstance(type) as SerializedValueBase;
+                if (!typeof(SerializedValueBase).IsAssignableFrom(type) || type.IsAbstract)
+                    return null;
+
+                var res = (SerializedValueBase)Activator.CreateInstance(type);
                 try
                 {
                     res.DeserializeFromString(entry.Data);

@@ -1,14 +1,11 @@
-#if UNITY_WEBGL
-using UnifiedTask = Cysharp.Threading.Tasks.UniTask;
-#else
-using UnifiedTask = System.Threading.Tasks.Task;
-#endif
 using System;
+using Cysharp.Threading.Tasks;
 using Core.Services.DataSaving.SerializedValueTypes;
 using UnityEngine;
 
 namespace Core.Services.DataSaving
 {
+    [SingleInstanceAsset]
     public abstract class DataSaver : ServiceScriptableObject
     {
         public static bool IsReady { get; private set; }
@@ -40,7 +37,7 @@ namespace Core.Services.DataSaving
             IsReady = false;
         }
 
-        protected virtual UnifiedTask Init() => UnifiedTask.CompletedTask;
+        protected virtual UniTask Init() => UniTask.CompletedTask;
         protected abstract DataSaverData LoadData();
         protected abstract void SaveData(DataSaverData data);
         protected abstract void ClearData();
@@ -79,11 +76,11 @@ namespace Core.Services.DataSaving
             return _instance._data.Get(key.GetDataSaveID(), key.GetDataSaveKey());
         }
         
-        public static async UnifiedTask WaitForInitialization()
+        public static async UniTask WaitForInitialization()
         {
             while (_instance == false || _instance.IsServiceInitialized == false)
             {
-                await UnifiedTask.Delay(100);
+                await UniTask.Delay(100, DelayType.Realtime);
                 if (Application.isPlaying == false)
                     return;
             }
@@ -93,7 +90,7 @@ namespace Core.Services.DataSaving
         {
             while (_instance == false || _instance.IsServiceInitialized == false)
             {
-                await UnifiedTask.Delay(100);
+                await UniTask.Delay(100, DelayType.Realtime);
                 if (Application.isPlaying == false)
                     return;
             }

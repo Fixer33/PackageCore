@@ -1,12 +1,15 @@
 {
   "name": "com.fixer33.core",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "displayName": "Core",
-  "description": "Core package for other packages: service framework (IService, ServiceInstaller), data saving, platform utilities, singletons. Store, ads and analytics services moved to com.fixer33.platform-services in 3.0.0.",
+  "description": "Core package for other packages: game states (flat state machine with a Zenject container per state), content scopes over Addressables, screen layout detection, the service framework (IService, ServiceInstaller), data saving, platform utilities. Requires Extenject (fork) and UniTask, installed by git URL (Package Installer does it).",
   "unity": "6000.0",
   "dependencies": {
     "com.unity.test-framework": "1.4.6",
-    "com.fixer33.extenject-fork": "1.0.0"
+    "com.unity.addressables": "2.8.1",
+    "com.unity.modules.ui": "1.0.0",
+    "com.fixer33.extenject-fork": "1.0.0",
+    "com.cysharp.unitask": "2.5.10"
   },
   "author": {
     "name": "Fixer33",

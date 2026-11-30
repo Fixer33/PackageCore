@@ -1,0 +1,29 @@
+{
+    "name": "Fixer33.Core.Netcode",
+    "rootNamespace": "Core.States.Netcode",
+    "references": [
+        "com.fixer33.core",
+        "Unity.Netcode.Runtime",
+        "Zenject",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Zenject-usage.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "FIXER33_NETCODE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.netcode.gameobjects",
+            "expression": "2.1.1",
+            "define": "FIXER33_NETCODE"
+        }
+    ],
+    "noEngineReferences": false
+}

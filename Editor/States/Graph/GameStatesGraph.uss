@@ -1,0 +1,158 @@
+/* Same token block as the UI redesign (Assets/DOCUMENTATION/Redesign/00-README.md). Default editor font. */
+:root {
+  --bg-base:#0F1115; --bg-surface:#171A21; --bg-raised:#1E222B; --bg-overlay:#272C37; --bg-hover:#2E3441;
+  --border-subtle:#262B35; --border-default:#343B49; --border-strong:#475066;
+  --text-primary:#E8ECF3; --text-secondary:#A3ACBD; --text-muted:#6F7889; --text-on-accent:#FFFFFF;
+  --accent:#3B82F6; --accent-hover:#5B9BFF; --accent-pressed:#2B6AD8; --accent-subtle:#1B2A47; --accent-border:#2F5FB3;
+  --success:#34D399; --success-subtle:#10281F;
+  --warning:#FBBF24; --warning-subtle:#2E2410;
+  --danger:#F87171; --danger-subtle:#2E1517;
+  --info:#60A5FA; --info-subtle:#13243B;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
+  --radius-sm:6px; --radius-md:10px; --radius-lg:14px;
+}
+
+/* Window */
+.fgs-root { flex-grow: 1; background-color: var(--bg-base); color: var(--text-primary); }
+
+.fgs-toolbar {
+  flex-direction: row; align-items: center; flex-shrink: 0;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--bg-surface);
+  border-bottom-width: 1px; border-bottom-color: var(--border-subtle);
+}
+.fgs-toolbar .unity-base-field { margin: 0 var(--space-2) 0 0; }
+.fgs-config-field { min-width: 280px; max-width: 420px; }
+.fgs-config-field .unity-base-popup-field__input {
+  background-color: var(--bg-base); border-color: var(--border-default); border-radius: var(--radius-sm);
+  color: var(--text-primary);
+}
+.fgs-spacer { flex-grow: 1; }
+
+.fgs-button {
+  margin: 0 var(--space-1) 0 0; padding: var(--space-1) var(--space-3);
+  background-color: var(--bg-raised); color: var(--text-primary);
+  border-color: var(--border-default); border-width: 1px; border-radius: var(--radius-sm);
+}
+.fgs-button:hover { background-color: var(--bg-hover); border-color: var(--border-strong); }
+.fgs-button:active { background-color: var(--bg-overlay); }
+
+.fgs-main { flex-grow: 1; flex-direction: row; }
+.fgs-graph { flex-grow: 1; }
+
+.fgs-empty {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+  color: var(--text-muted); -unity-text-align: middle-center; white-space: normal;
+}
+
+/* Side panel */
+.fgs-side {
+  width: 280px; flex-shrink: 0;
+  background-color: var(--bg-surface);
+  border-left-width: 1px; border-left-color: var(--border-subtle);
+}
+.fgs-side-scroll { flex-grow: 1; padding: var(--space-3); }
+.fgs-panel-title { -unity-font-style: bold; color: var(--text-primary); margin: 0 0 var(--space-2) 0; }
+.fgs-panel-group { margin-bottom: var(--space-4); }
+.fgs-panel-line { color: var(--text-secondary); white-space: normal; margin-bottom: var(--space-1); }
+.fgs-panel-line--problem {
+  color: var(--danger); background-color: var(--danger-subtle);
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
+}
+.fgs-panel-line--ok {
+  color: var(--success); background-color: var(--success-subtle);
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
+}
+.fgs-panel-line--current {
+  color: var(--text-primary); background-color: var(--accent-subtle);
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
+}
+.fgs-panel-line--running {
+  color: var(--warning); background-color: var(--warning-subtle);
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
+}
+.fgs-panel-line--failed { color: var(--danger); }
+.fgs-panel-line--muted { color: var(--text-muted); }
+
+/* Graph background */
+.fgs-grid {
+  --grid-background-color: #0F1115;
+  --line-color: rgba(38, 43, 53, 0.9);
+  --thick-line-color: rgba(52, 59, 73, 0.9);
+  --spacing: 20;
+}
+
+/* Nodes */
+.fgs-node #node-border {
+  background-color: var(--bg-raised);
+  border-color: var(--border-default); border-width: 1px; border-radius: var(--radius-md);
+  min-width: 250px; max-width: 290px; overflow: hidden;
+}
+.fgs-node #title {
+  background-color: var(--bg-overlay); height: auto; min-height: 30px;
+  border-bottom-width: 1px; border-bottom-color: var(--border-subtle);
+  padding: 0 var(--space-2);
+}
+.fgs-node #title-label { color: var(--text-primary); -unity-font-style: bold; font-size: 13px; margin: 0 var(--space-2); }
+.fgs-node #contents { background-color: transparent; }
+.fgs-node #top { background-color: transparent; }
+.fgs-node #input, .fgs-node #output { background-color: transparent; }
+.fgs-node #divider { display: none; }
+.fgs-node #extension { background-color: transparent; padding: var(--space-1) 0 var(--space-2) 0; }
+.fgs-node #collapse-button { display: none; }
+.fgs-node:hover #node-border { border-color: var(--border-strong); }
+.fgs-node:selected #selection-border { border-color: var(--accent); border-width: 2px; border-radius: var(--radius-md); }
+
+.fgs-node--initial #node-border { border-color: var(--accent-border); }
+.fgs-node--initial #title { background-color: var(--accent-subtle); }
+.fgs-node--global #title, .fgs-node--anystate #title { background-color: var(--info-subtle); }
+.fgs-node--problem #node-border { border-color: var(--danger); }
+.fgs-node--problem #title { background-color: var(--danger-subtle); }
+.fgs-node--unreachable #title-label { color: var(--text-secondary); }
+.fgs-node--missingtarget #node-border { border-color: var(--danger); }
+.fgs-node--missingtarget #title { background-color: var(--danger-subtle); }
+
+.fgs-node--current #node-border { border-color: var(--success); border-width: 2px; }
+.fgs-node--current #title { background-color: var(--success-subtle); }
+.fgs-node--entering #node-border { border-color: var(--warning); border-width: 2px; }
+.fgs-node--entering #title { background-color: var(--warning-subtle); }
+.fgs-node--leaving #node-border { border-color: var(--border-strong); }
+.fgs-node--leaving { opacity: 0.7; }
+
+.fgs-pins { position: absolute; top: 34px; background-color: transparent; }
+.fgs-pins--in { left: 3px; }
+.fgs-pins--out { right: 3px; }
+.fgs-port { margin: 0; padding: 0; height: 16px; background-color: transparent; }
+.fgs-port #connector { border-color: var(--accent); background-color: var(--bg-base); }
+
+/* Side padding keeps the text clear of the pins */
+.fgs-body { padding: 0 20px; }
+.fgs-section {
+  color: var(--text-muted); font-size: 10px; -unity-font-style: bold;
+  margin-top: var(--space-2); margin-bottom: 2px;
+}
+.fgs-section--danger { color: var(--danger); }
+.fgs-row { color: var(--text-secondary); white-space: normal; margin: 0; padding: 1px 0; }
+.fgs-muted { color: var(--text-muted); }
+.fgs-problem { color: var(--danger); }
+.fgs-content {
+  margin: var(--space-2) 20px 0 20px; padding: var(--space-1) var(--space-2);
+  color: var(--success); background-color: var(--success-subtle); border-radius: var(--radius-sm);
+}
+
+.fgs-badge {
+  margin: 0 var(--space-1) 0 0; padding: 1px var(--space-2); font-size: 9px; -unity-font-style: bold;
+  border-radius: 8px; align-self: center;
+}
+.fgs-badge--accent { background-color: var(--accent); color: var(--text-on-accent); }
+.fgs-badge--danger { background-color: var(--danger-subtle); color: var(--danger); border-color: var(--danger); border-width: 1px; }
+
+/* Edges */
+.fgs-edge-label {
+  font-size: 10px; color: var(--text-secondary);
+  background-color: var(--bg-surface); border-color: var(--border-default); border-width: 1px;
+  border-radius: 8px; padding: 0 var(--space-2);
+}
+.fgs-edge-label--default { color: var(--text-muted); }
+.fgs-edge-label--problem { color: var(--danger); border-color: var(--danger); background-color: var(--danger-subtle); }
+.fgs-edge-label--highlight { color: var(--text-on-accent); background-color: var(--accent-pressed); border-color: var(--accent); }
