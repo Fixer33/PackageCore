@@ -13,12 +13,14 @@ namespace Core.Editor.Content
     /// one machine could ship a player without (or with stale) content. This step sets it to "Build with Player" in the
     /// project's Addressables settings before Addressables' own build step (order 1) runs.
     /// </summary>
-    public sealed class AddressablesBuildSetup : IPreprocessBuildWithReport
+    public sealed class AddressablesBuildSetup : BuildPlayerProcessor
     {
-        /// <summary>Runs before the variant filter (-20), the content check (-10) and Addressables' own step (1).</summary>
-        public int callbackOrder => -30;
+        /// <summary>A <see cref="BuildPlayerProcessor"/> step, because Addressables decides and builds in its own
+        /// <c>PrepareForBuild</c> (order 1), before any <c>IPreprocessBuildWithReport</c> callback. Runs before the
+        /// variant filter (-20) as well.</summary>
+        public override int callbackOrder => -30;
 
-        public void OnPreprocessBuild(BuildReport report) =>
+        public override void PrepareForBuild(BuildPlayerContext buildPlayerContext) =>
             Ensure(AddressableAssetSettingsDefaultObject.GetSettings(false));
 
         /// <summary>Returns true when the setting had to be changed (and the settings asset saved).</summary>

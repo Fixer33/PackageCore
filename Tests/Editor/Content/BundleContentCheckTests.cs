@@ -130,6 +130,22 @@ namespace Core.Editor.Tests.Content
         }
 
         [Test]
+        public void SharedGrouperKeepsShareLabelsOtherGroupsUse()
+        {
+            var texture = new Texture2D(2, 2);
+            _temp.Save(texture, "OwnShared");
+            var entry = _temp.AddEntry(_temp.CreateGroup("Older Shared"), _temp.CreateHolder("Kept", texture));
+            const string label = SharedContentGrouper.LabelPrefix + "older";
+            _temp.Settings.AddLabel(label, false);
+            entry.SetLabel(label, true, false, false);
+
+            SharedContentGrouper.Regroup(_temp.Settings);
+
+            Assert.That(_temp.Settings.GetLabels(), Does.Contain(label));
+            Assert.That(entry.labels, Does.Contain(label));
+        }
+
+        [Test]
         public void SharedGrouperSkipsAssetsOnlyOneBundleUses()
         {
             var texture = new Texture2D(2, 2);

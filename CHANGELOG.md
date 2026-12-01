@@ -1,3 +1,9 @@
+## [4.0.1] - 2026-12-01
+
+### Fixed
+- `AddressablesBuildSetup` ran after Addressables had already decided whether to build content with the player (Addressables does it in `BuildPlayerProcessor.PrepareForBuild`). It is now a `BuildPlayerProcessor` (order -30), so "Build with Player" is set in time.
+- `SharedContentGrouper.Regroup` removed every `share-` label from the Addressables label table, including labels that entries of other groups use. Addressables then ignores those labels, so groups packed by label built as one bundle each (everything downloaded together). It now removes only labels no entry outside its own group uses.
+
 ## [4.0.0] - 2026-11-30
 
 Game states foundation (see the Game States design in the CustomPackages project, `Assets/DOCUMENTATION/Game States/Design.md`).

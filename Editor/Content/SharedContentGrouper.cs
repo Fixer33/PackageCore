@@ -16,7 +16,8 @@ namespace Core.Editor.Content
     /// bundles would each copy becomes Addressable in the group <see cref="GroupName"/>, labeled by the set of bundles
     /// that use it. That group packs by label, so assets used by exactly the same bundles share one bundle, and loading
     /// something never drags in content only others need. Run it again after content changes (menu
-    /// <i>Tools/Fixer33/Content/Regroup shared content</i>); it only touches this group and its <c>share-</c> labels.
+    /// <i>Tools/Fixer33/Content/Regroup shared content</i>); it only touches this group and its <c>share-</c> labels
+    /// (labels that entries of other groups still use stay in the label table).
     /// </summary>
     /// <remarks>
     /// An asset the player build also contains is shared too: that copy stays, but bundles no longer add one each.
@@ -53,8 +54,16 @@ namespace Core.Editor.Content
                     settings.RemoveAssetEntry(entry.guid, false);
             }
 
+            // Only this group's labels: entries of other groups may use share- labels too (e.g. shared groups a project
+            // made before this tool), and a label missing from the table makes Addressables ignore it, so such a group
+            // would silently pack into one bundle
+            var usedElsewhere = settings.groups.Where(g => g != null && g.Name != GroupName)
+                .SelectMany(g => g.entries).SelectMany(e => e.labels).ToHashSet();
             foreach (var label in settings.GetLabels().Where(label => label.StartsWith(LabelPrefix)).ToList())
-                settings.RemoveLabel(label, false);
+            {
+                if (usedElsewhere.Contains(label) == false)
+                    settings.RemoveLabel(label, false);
+            }
 
             // Sharing an asset can reveal that something it references is now copied twice, so repeat until stable
             for (var pass = 0; pass < MaxPasses; pass++)
