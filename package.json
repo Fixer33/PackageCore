@@ -1,6 +1,6 @@
 {
   "name": "com.fixer33.core",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "displayName": "Core",
   "description": "Core package for other packages: game states (flat state machine with a Zenject container per state), content scopes over Addressables, screen layout detection, the service framework (IService, ServiceInstaller), data saving, platform utilities. Requires Extenject (fork) and UniTask, installed by git URL (Package Installer does it).",
   "unity": "6000.0",

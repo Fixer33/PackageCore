@@ -1,3 +1,8 @@
+## [4.0.2] - 2026-12-02
+
+### Fixed
+- `PlatformSimulation` ran in asset import worker processes and refreshed the main window title there, which left one blank white window per import worker next to the Editor. It now does nothing in import workers.
+
 ## [4.0.1] - 2026-12-01
 
 ### Fixed

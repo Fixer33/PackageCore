@@ -28,6 +28,10 @@ namespace Core.Editor.Utilities
 
         static PlatformSimulation()
         {
+            // Import workers load editor code too; touching the main window title there opens a blank window per worker.
+            if (AssetDatabase.IsAssetImportWorkerProcess())
+                return;
+
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
             EditorApplication.updateMainWindowTitle += OnUpdateMainWindowTitle;
 
